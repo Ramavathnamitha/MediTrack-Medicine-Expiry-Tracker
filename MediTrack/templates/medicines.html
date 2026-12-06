@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Medicines | MediTrack{% endblock %}
+{% block heading %}Medicine Inventory{% endblock %}
+{% block content %}
+<section class="welcome"><div><h2>All Medicines</h2><p>Search, filter and manage medicine records.</p></div><a class="btn" href="{{ url_for('add') }}">＋ Add Medicine</a></section>
+<section class="panel">
+    <form class="filter-form" method="GET" action="{{ url_for('medicines') }}">
+        <input type="search" name="search" value="{{ search }}" placeholder="Search name, batch or category">
+        <select name="status">
+            <option value="">All statuses</option>
+            {% for status in ["Safe", "Expiring Soon", "Expired"] %}
+                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+        </select>
+        <button class="btn" type="submit">Search</button><a class="btn secondary" href="{{ url_for('medicines') }}">Reset</a>
+    </form>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Medicine</th><th>Batch</th><th>Category</th><th>Qty</th><th>Price</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for item in medicines %}
+            {% set status = medicine_status(item.expiry_date) %}
+            <tr>
+                <td>{{ item.name }}</td><td>{{ item.batch_number }}</td><td>{{ item.category }}</td>
+                <td>{{ item.quantity }}</td><td>₹{{ "%.2f"|format(item.price) }}</td><td>{{ item.expiry_date }}</td>
+                <td><span class="status {{ status|lower|replace(' ', '-') }}">{{ status }}</span></td>
+                <td><div class="actions">
+                    <a class="edit-btn" href="{{ url_for('edit', medicine_id=item.id) }}">Edit</a>
+                    <form method="POST" action="{{ url_for('delete', medicine_id=item.id) }}" onsubmit="return confirm('Delete this record?');">
+                        <button class="delete-btn" type="submit">Delete</button>
+                    </form>
+                </div></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="8" class="empty">No matching medicines found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

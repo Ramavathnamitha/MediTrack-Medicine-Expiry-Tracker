@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | MediTrack{% endblock %}
+{% block heading %}Dashboard Overview{% endblock %}
+{% block content %}
+<section class="welcome">
+    <div><h2>Welcome to MediTrack 👋</h2><p>Monitor inventory and review expiry information.</p></div>
+    <a class="btn" href="{{ url_for('add') }}">＋ Add Medicine</a>
+</section>
+<section class="stats-grid">
+    <article class="stat-card blue"><p>Medicine Types</p><strong>{{ stats.total }}</strong><small>Unique records</small></article>
+    <article class="stat-card green"><p>Total Stock</p><strong>{{ stats.total_stock }}</strong><small>Units in inventory</small></article>
+    <article class="stat-card orange"><p>Expiring Soon</p><strong>{{ stats.expiring }}</strong><small>Within 30 days</small></article>
+    <article class="stat-card red"><p>Expired Records</p><strong>{{ stats.expired }}</strong><small>Require review</small></article>
+    <article class="stat-card purple"><p>Low Stock</p><strong>{{ stats.low_stock }}</strong><small>10 units or fewer</small></article>
+</section>
+<section class="content-grid">
+    <article class="panel"><h3>Expiry Overview</h3><div class="chart-container"><canvas id="expiryChart"></canvas></div></article>
+    <article class="panel"><h3>Inventory Summary</h3>
+        <div class="summary-row"><span>Safe</span><strong>{{ stats.safe }}</strong></div>
+        <div class="summary-row"><span>Expiring Soon</span><strong>{{ stats.expiring }}</strong></div>
+        <div class="summary-row"><span>Expired</span><strong>{{ stats.expired }}</strong></div>
+        <div class="summary-row"><span>Low Stock</span><strong>{{ stats.low_stock }}</strong></div>
+        <p class="note">Expiry labels are based on the date entered and a 30-day warning window.</p>
+    </article>
+</section>
+<section class="panel">
+    <div class="section-header"><h3>Medicine Records</h3><a href="{{ url_for('medicines') }}">View all →</a></div>
+    <div class="table-wrapper"><table>
+        <thead><tr><th>Medicine</th><th>Batch</th><th>Quantity</th><th>Expiry Date</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for item in recent %}
+            {% set status = medicine_status(item.expiry_date) %}
+            <tr><td>{{ item.name }}</td><td>{{ item.batch_number }}</td><td>{{ item.quantity }}</td><td>{{ item.expiry_date }}</td>
+            <td><span class="status {{ status|lower|replace(' ', '-') }}">{{ status }}</span></td></tr>
+        {% else %}
+            <tr><td colspan="5" class="empty">No records yet. <a href="{{ url_for('add') }}">Add your first medicine</a>.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>createExpiryChart({{ chart_data|tojson }});</script>
+{% endblock %}
